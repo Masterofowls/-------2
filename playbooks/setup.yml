@@ -5,11 +5,13 @@
   hosts: localhost
   connection: local
   gather_facts: false
+  vars_files:
+    - ../group_vars/all.yml
 
   roles:
-    - role: flyio_setup
-    - role: flyio_database
-    - role: flyio_secrets
+    - role: ../roles/flyio_setup
+    - role: ../roles/flyio_database
+    - role: ../roles/flyio_secrets
 
   post_tasks:
     - name: Setup complete

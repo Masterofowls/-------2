@@ -70,9 +70,14 @@ flyctl auth login
 
 ### 4. Деплой
 
-```powershell
-# Полный деплой: инфра + приложение
+**Linux/macOS:**
+```bash
 ansible-playbook playbooks/deploy.yml
+```
+
+**Windows (через Docker-обёртку):**
+```powershell
+.\run-ansible.ps1 playbooks/deploy.yml
 ```
 
 После завершения Redmine будет доступен по адресу:
@@ -87,12 +92,16 @@ ansible-playbook playbooks/deploy.yml
 | `status.yml` | Проверка статуса | `ansible-playbook playbooks/status.yml` |
 | `destroy.yml` | Удаление всех ресурсов | `ansible-playbook playbooks/destroy.yml` |
 
+> **Windows:** замените `ansible-playbook` на `.\run-ansible.ps1`
+
 ## Структура проекта
 
 ```
 .
 ├── Dockerfile                    # Docker-образ Redmine
 ├── fly.toml                      # Конфигурация Fly.io
+├── Dockerfile.ansible            # Docker-образ для запуска Ansible
+├── run-ansible.ps1               # Windows-обёртка для Ansible
 ├── ansible.cfg                   # Конфигурация Ansible
 ├── inventory/
 │   └── hosts.yml                 # Инвентори (localhost)

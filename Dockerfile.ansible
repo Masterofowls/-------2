@@ -1,0 +1,16 @@
+FROM python:3.12-slim
+
+RUN pip install --no-cache-dir ansible && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends curl && \
+    curl -L https://fly.io/install.sh | sh && \
+    apt-get purge -y curl && \
+    apt-get autoremove -y && \
+    rm -rf /var/lib/apt/lists/*
+
+ENV FLYCTL_INSTALL="/root/.fly"
+ENV PATH="$FLYCTL_INSTALL/bin:$PATH"
+
+WORKDIR /project
+
+ENTRYPOINT ["ansible-playbook"]

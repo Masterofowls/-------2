@@ -1,0 +1,32 @@
+# Role: flyio_deploy
+# Deploys the Redmine Docker image to Fly.io
+---
+- name: Deploy Redmine to Fly.io
+  ansible.builtin.command:
+    cmd: >-
+      flyctl deploy
+      --app {{ flyio_app_name }}
+      --region {{ flyio_region }}
+      --ha=false
+      --yes
+    chdir: "{{ project_dir }}"
+  register: deploy_result
+  changed_when: true
+
+- name: Display deploy output
+  ansible.builtin.debug:
+    msg: "{{ deploy_result.stdout_lines[-10:] }}"
+
+- name: Get app status
+  ansible.builtin.command:
+    cmd: "flyctl status --app {{ flyio_app_name }}"
+  register: app_status
+  changed_when: false
+
+- name: Display app status
+  ansible.builtin.debug:
+    msg: "{{ app_status.stdout }}"
+
+- name: Get app URL
+  ansible.builtin.debug:
+    msg: "Redmine is available at: https://{{ flyio_app_name }}.fly.dev"

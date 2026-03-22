@@ -1,0 +1,19 @@
+# Playbook: Setup only (create app + database, no deploy)
+# Usage: ansible-playbook playbooks/setup.yml
+---
+- name: Setup Fly.io infrastructure for Redmine
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  roles:
+    - role: flyio_setup
+    - role: flyio_database
+    - role: flyio_secrets
+
+  post_tasks:
+    - name: Setup complete
+      ansible.builtin.debug:
+        msg: >-
+          Infrastructure ready. Run deploy playbook next:
+          ansible-playbook playbooks/deploy.yml

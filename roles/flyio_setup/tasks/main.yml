@@ -1,0 +1,42 @@
+# Role: flyio_setup
+# Verifies flyctl is installed and authenticated, then creates the Fly.io app
+---
+- name: Check that flyctl is installed
+  ansible.builtin.command:
+    cmd: flyctl version
+  register: flyctl_version
+  changed_when: false
+  failed_when: flyctl_version.rc != 0
+
+- name: Display flyctl version
+  ansible.builtin.debug:
+    msg: "flyctl version: {{ flyctl_version.stdout }}"
+
+- name: Check flyctl authentication
+  ansible.builtin.command:
+    cmd: flyctl auth whoami
+  register: flyctl_auth
+  changed_when: false
+  failed_when: flyctl_auth.rc != 0
+
+- name: Display authenticated user
+  ansible.builtin.debug:
+    msg: "Authenticated as: {{ flyctl_auth.stdout }}"
+
+- name: Check if app already exists
+  ansible.builtin.command:
+    cmd: "flyctl apps list --json"
+  register: flyctl_apps
+  changed_when: false
+
+- name: Create Fly.io app
+  ansible.builtin.command:
+    cmd: >-
+      flyctl apps create {{ flyio_app_name }}
+      --org {{ flyio_org }}
+  register: app_create
+  changed_when: "'already exists' not in app_create.stderr"
+  failed_when:
+    - app_create.rc != 0
+    - "'already exists' not in app_create.stderr"
+  when: "flyio_app_name not in flyctl_apps.stdout"

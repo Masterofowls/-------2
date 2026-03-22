@@ -1,0 +1,45 @@
+# Playbook: Check status of deployed Redmine
+# Usage: ansible-playbook playbooks/status.yml
+---
+- name: Check Redmine deployment status
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Get app status
+      ansible.builtin.command:
+        cmd: "flyctl status --app {{ flyio_app_name }}"
+      register: app_status
+      changed_when: false
+      failed_when: false
+
+    - name: Display app status
+      ansible.builtin.debug:
+        msg: "{{ app_status.stdout }}"
+
+    - name: Get app info
+      ansible.builtin.command:
+        cmd: "flyctl info --app {{ flyio_app_name }}"
+      register: app_info
+      changed_when: false
+      failed_when: false
+
+    - name: Display app info
+      ansible.builtin.debug:
+        msg: "{{ app_info.stdout }}"
+
+    - name: Check Postgres status
+      ansible.builtin.command:
+        cmd: "flyctl status --app {{ flyio_db_name }}"
+      register: db_status
+      changed_when: false
+      failed_when: false
+
+    - name: Display database status
+      ansible.builtin.debug:
+        msg: "{{ db_status.stdout }}"
+
+    - name: Display app URL
+      ansible.builtin.debug:
+        msg: "Redmine URL: https://{{ flyio_app_name }}.fly.dev"

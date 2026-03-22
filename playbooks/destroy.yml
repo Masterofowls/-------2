@@ -1,0 +1,44 @@
+# Playbook: Destroy all Fly.io resources
+# Usage: ansible-playbook playbooks/destroy.yml
+# WARNING: This will permanently delete the app and database!
+---
+- name: Destroy Fly.io Redmine infrastructure
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Confirm destruction
+      ansible.builtin.pause:
+        prompt: >-
+          This will DESTROY app '{{ flyio_app_name }}'
+          and database '{{ flyio_db_name }}'.
+          Type 'yes' to continue
+      register: confirm
+
+    - name: Abort if not confirmed
+      ansible.builtin.fail:
+        msg: "Destruction aborted by user."
+      when: confirm.user_input != 'yes'
+
+    - name: Destroy Redmine app
+      ansible.builtin.command:
+        cmd: "flyctl apps destroy {{ flyio_app_name }} --yes"
+      register: app_destroy
+      changed_when: true
+      failed_when:
+        - app_destroy.rc != 0
+        - "'not found' not in app_destroy.stderr"
+
+    - name: Destroy Postgres cluster
+      ansible.builtin.command:
+        cmd: "flyctl apps destroy {{ flyio_db_name }} --yes"
+      register: db_destroy
+      changed_when: true
+      failed_when:
+        - db_destroy.rc != 0
+        - "'not found' not in db_destroy.stderr"
+
+    - name: Destruction complete
+      ansible.builtin.debug:
+        msg: "All Fly.io resources for Redmine have been destroyed."

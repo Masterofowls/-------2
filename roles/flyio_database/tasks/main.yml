@@ -1,0 +1,41 @@
+# Role: flyio_database
+# Creates a Fly.io Postgres cluster and attaches it to the Redmine app
+---
+- name: Check if Postgres cluster already exists
+  ansible.builtin.command:
+    cmd: "flyctl apps list --json"
+  register: flyctl_apps_db
+  changed_when: false
+
+- name: Create Fly.io Postgres cluster
+  ansible.builtin.command:
+    cmd: >-
+      flyctl postgres create
+      --name {{ flyio_db_name }}
+      --org {{ flyio_org }}
+      --region {{ flyio_region }}
+      --vm-size {{ flyio_db_vm_size }}
+      --volume-size {{ flyio_db_volume_size }}
+      --initial-cluster-size {{ flyio_db_initial_cluster_size }}
+  register: db_create
+  changed_when: "'already exists' not in db_create.stderr"
+  failed_when:
+    - db_create.rc != 0
+    - "'already exists' not in db_create.stderr"
+  when: "flyio_db_name not in flyctl_apps_db.stdout"
+
+- name: Save Postgres credentials
+  ansible.builtin.debug:
+    msg: "{{ db_create.stdout | default('Database already exists') }}"
+
+- name: Attach Postgres to Redmine app
+  ansible.builtin.command:
+    cmd: >-
+      flyctl postgres attach {{ flyio_db_name }}
+      --app {{ flyio_app_name }}
+  register: db_attach
+  changed_when: "'already attached' not in db_attach.stderr"
+  failed_when:
+    - db_attach.rc != 0
+    - "'already attached' not in db_attach.stderr"
+    - "'already exists' not in db_attach.stderr"

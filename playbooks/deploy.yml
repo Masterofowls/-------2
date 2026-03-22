@@ -1,0 +1,27 @@
+# Main playbook: Full Redmine deployment to Fly.io
+# Usage: ansible-playbook playbooks/deploy.yml
+---
+- name: Deploy Redmine to Fly.io
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  pre_tasks:
+    - name: Deployment started
+      ansible.builtin.debug:
+        msg: >-
+          Deploying Redmine to Fly.io
+          (app={{ flyio_app_name }}, region={{ flyio_region }})
+
+  roles:
+    - role: flyio_setup
+    - role: flyio_database
+    - role: flyio_secrets
+    - role: flyio_deploy
+
+  post_tasks:
+    - name: Deployment complete
+      ansible.builtin.debug:
+        msg: >-
+          Redmine deployed successfully!
+          URL: https://{{ flyio_app_name }}.fly.dev

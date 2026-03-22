@@ -1,0 +1,18 @@
+# Global variables for the Fly.io Redmine deployment
+---
+# Fly.io app configuration
+flyio_app_name: "redmine-ansible-deploy"
+flyio_region: "ams"
+flyio_org: "personal"
+
+# Fly.io Postgres configuration
+flyio_db_name: "redmine-ansible-db"
+flyio_db_vm_size: "shared-cpu-1x"
+flyio_db_volume_size: 1
+flyio_db_initial_cluster_size: 1
+
+# Redmine configuration
+redmine_secret_key: "change_me_to_a_random_secret_key_base"
+
+# Project directory (where fly.toml & Dockerfile live)
+project_dir: "{{ playbook_dir }}/.."

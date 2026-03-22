@@ -1,0 +1,25 @@
+# Secrets
+.env
+*.key
+*.pem
+secrets.yml
+
+# Ansible
+*.retry
+
+# Fly.io
+.fly/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

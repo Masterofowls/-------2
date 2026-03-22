@@ -1,0 +1,31 @@
+# Role: flyio_secrets
+# Sets application secrets/env vars needed by Redmine
+---
+- name: Set Redmine secret key base
+  ansible.builtin.command:
+    cmd: >-
+      flyctl secrets set
+      SECRET_KEY_BASE={{ redmine_secret_key }}
+      --app {{ flyio_app_name }}
+      --stage
+  register: secrets_set
+  changed_when: "'no change' not in secrets_set.stdout"
+
+- name: Set RAILS_ENV secret
+  ansible.builtin.command:
+    cmd: >-
+      flyctl secrets set
+      RAILS_ENV=production
+      --app {{ flyio_app_name }}
+      --stage
+  register: rails_env_set
+  changed_when: "'no change' not in rails_env_set.stdout"
+
+- name: Deploy staged secrets
+  ansible.builtin.command:
+    cmd: >-
+      flyctl secrets deploy
+      --app {{ flyio_app_name }}
+  register: secrets_deploy
+  changed_when: true
+  failed_when: false
